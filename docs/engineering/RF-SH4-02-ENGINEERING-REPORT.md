@@ -18,15 +18,17 @@ PR STATUS:     OPEN — NOT MERGED
 
 ## Evidence status
 
-HOST TESTS:              NOT RUN for the latest repair head in this record
-GCC / CLANG CI:          NOT REPORTED for latest repair head
-ASAN / UBSAN:            NOT REPORTED for latest repair head
+CI RUN #9 (50681023436): PASS on source/docs head c5a9181ef7951b9c53be8738164fcbe12384ed6b
+HOST GCC:                PASS — build, 1M differential, boundary, strict warnings
+HOST CLANG:              PASS — build, differential, boundary
+ASAN / UBSAN:            PASS — 1M differential suite, no findings in run #9
+SH-4 WORKFLOW JOB:       PASS as a job; compiler/object/objdump steps NOT RUN
 SH-4 CROSS-COMPILATION:  NOT RUN
 FIPR / FSRRA DISASSEMBLY: NOT RUN
 DREAMCAST BENCHMARK:     NOT RUN
 CYCLE MODEL:             NOT IMPLEMENTED; explanatory stub only
 C++ MIGRATION:           NOT PERFORMED; ABI scope requires confirmation
 
-Earlier successful CI runs validate only the exact commit SHAs named in their run records. They do not automatically validate this later repair head.
+Run #9 validates the exact source head shown above. The subsequent CI workflow change adds execution of `make model`; its own run is required to validate that added workflow step.
 
 FINAL STATUS: PARTIAL — repair branch updated; current-head CI and target evidence pending.
