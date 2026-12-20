@@ -110,7 +110,19 @@ Bool njIsParallelPL2PL(NJS_PLANE *pl1, NJS_PLANE *pl2)
     shz_vec3_t n1 = shz_vec3_deref(&pl1->vx);
     shz_vec3_t n2 = shz_vec3_deref(&pl2->vx);
 
-    Float cosine = shz_vec3_dot(n1, n2) *
+    /*
+     * Do not feed zero, subnormal, or unordered squared magnitudes to FSRRA.
+     * The comparison also rejects NaN magnitudes. This preserves the
+     * reference predicate's FALSE result for degenerate/non-finite normals.
+     */
+    Float sq1 = shz_vec3_dot(n1, n1);
+    Float sq2 = shz_vec3_dot(n2, n2);
+    if (!(sq1 > PARALLEL_DEGENERATE_SQ) ||
+        !(sq2 > PARALLEL_DEGENERATE_SQ))
+        return FALSE;
+
+    Float dot = shz_vec3_dot(n1, n2);
+    Float cosine = dot *
                    (shz_vec3_magnitude_inv_fsrra(n1) *
                     shz_vec3_magnitude_inv_fsrra(n2));
     return njAbs(cosine) > PARALLEL_COS_MIN;
