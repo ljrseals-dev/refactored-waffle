@@ -1,5 +1,4 @@
-name: RF-SH4-02 CI
-
+name: RF-SH4-02 / RF-SH4-03 CI
 on:
   push:
     branches: [ main, feat/** ]
@@ -11,44 +10,51 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
-        run: make all CC=gcc
-      - name: Run honest model signpost
-        run: make model CC=gcc
-      - name: Unit + differential tests (1M)
-        run: make test CC=gcc
-      - name: Boundary sweep
-        run: make brute CC=gcc
-      - name: Strict warnings
-        run: make test-strict CC=gcc
+      - run: make all CC=gcc
+      - run: make model CC=gcc
+      - run: make test CC=gcc
+      - run: make brute CC=gcc
+      - run: make test-strict CC=gcc
 
   host-clang:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
-        run: make all CC=clang
-      - name: Unit + differential tests
-        run: make test CC=clang
-      - name: Boundary sweep
-        run: make brute CC=clang
+      - run: make all CC=clang
+      - run: make test CC=clang
+      - run: make brute CC=clang
+
+  cpp20-compatibility:
+    name: C99 / C++20 ABI (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: GCC
+            cc: gcc
+            cxx: g++
+          - compiler: Clang
+            cc: clang
+            cxx: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mixed-language link, parity, and C symbol
+        run: make cxx-test CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}
 
   sanitizers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: ASan + UBSan
-        run: make test-sanitize CC=clang
+      - run: make test-sanitize CC=clang
 
   sh4-cross:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - name: Attempt SH-4 build (prints NOT RUN if toolchain absent)
-        run: make sh4-build
-      - name: Attempt SH-4 disassembly
-        run: make sh4-disassembly
+      - run: make sh4-build
+      - run: make sh4-disassembly
       - name: Upload disassembly if produced
         if: hashFiles('build/plane_parallel.dis') != ''
         uses: actions/upload-artifact@v4
