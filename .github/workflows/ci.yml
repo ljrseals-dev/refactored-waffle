@@ -1,0 +1,17 @@
+name: RF-SH4-01 CI
+
+on:
+  push:
+    branches: [ main, feat/** ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & run tests
+        run: make test
+      - name: Host benchmark
+        run: make bench
