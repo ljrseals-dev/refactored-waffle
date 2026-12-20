@@ -1,26 +1,28 @@
 # RF-SH4-02 Design
 
 ## Contract
-|dot(n1,n2) / (|n1|*|n2|)| > 0.975F
-- anti-parallel -> TRUE; perpendicular -> FALSE; d ignored
-- zero / subnormal-squared / NaN / Inf -> FALSE
 
-## Paths
-- SHZ_VEC3_FAST_PARALLEL && SH4_TARGET: FIPR + FSRRA + guard + 2e-6 fallback
-- !NONMATCHING: SH4ZAM matched path (unchanged)
-- NONMATCHING: original scalar path (unchanged)
+`abs(dot(n1,n2) / (|n1|*|n2|)) > 0.975F`
 
-## Numerical argument
-3u + 2*(2^-22) + 2u ~= 13u ~= 7.75e-7. Band 2e-6 => ~2.5x margin.
-Double-precision oracle in tests/test_parallel.c corroborates.
+- Anti-parallel normals count as parallel.
+- Perpendicular normals do not.
+- Plane distance `d` is ignored.
+- The separately gated fast path rejects degenerate/non-finite squared magnitudes before reciprocal-square-root use.
 
-## Equivalence matrix
-| Input class            | R | M         | F | Equiv      |
-|------------------------|---|-----------|---|------------|
-| Normal, well-classified| b | same      | b | R=M=F      |
-| Normal, near threshold | b | same (~u) | b | R=M=F      |
-| Zero / subnormal DN=1  | F | undefined | F | R=F, M div |
-| NaN / Inf              | F | F         | F | R=M=F      |
+## Implementation paths
 
-## Removed
-tests/bench_model.c — fabricated cycle estimate; deleted. No replacement model.
+- `SHZ_VEC3_FAST_PARALLEL && SH4_TARGET`: experimental SH-4 fast path using SH4ZAM vector operations, a degenerate guard, and a conservative threshold fallback.
+- `!NONMATCHING`: SH4ZAM matched path; preserve its shipped instruction behavior.
+- `NONMATCHING`: original scalar implementation.
+
+The fallback-band arithmetic is a design heuristic, not a proven worst-case numerical error bound. FSRRA behavior must be checked against the target SH-4 documentation and measured/verified on the target.
+
+## Benchmark policy
+
+- `make bench` is a host wall-clock microbenchmark only.
+- `make model` runs an explanatory NOT RUN stub. It is not a pipeline simulator and emits no cycle counts, latency estimates, or speedup ratios.
+- Target performance claims require actual Dreamcast or cycle-tracing emulator evidence.
+
+## Language and ABI
+
+The current production implementation is C99 and exports the existing Sega Ninja C function. Do not convert it to C++ or change linkage/signatures without an explicit migration plan and ABI tests. A C++ compatibility layer can be evaluated independently.

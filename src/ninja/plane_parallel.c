@@ -7,7 +7,8 @@
  *
  * Paths:
  *   SHZ_VEC3_FAST_PARALLEL && SH4_TARGET : FIPR + FSRRA fast path
- *   !NONMATCHING                         : SH4ZAM matched path (unchanged)
+ *   !NONMATCHING                         : original SH4ZAM matched path
+ *                                           (kept instruction/behavior compatible)
  *   NONMATCHING                          : original scalar path (unchanged)
  *
  * Status: WRITTEN — host-compilable with SHZ_VEC3_TEST_HOOKS and
@@ -23,17 +24,20 @@
 #define PARALLEL_FSRRA_BAND     2.0e-6F
 
 /*
- * Analytic error budget (boundary region, |cos| ~ 0.975, no dot
- * cancellation amplification because aligned components dominate):
- *   3u (dot magnitudes) + 2*(2^-22) (FSRRA) + 2u (final muls)
- *   with u = 2^-24  =>  ~= 13u  ~= 7.75e-7
- * Fallback band 2e-6 => ~2.5x margin.
+ * PARALLEL_FSRRA_BAND is a conservative engineering fallback threshold,
+ * not a proven worst-case error bound. The first-order arithmetic estimate
+ * does not establish a rigorous bound for every input, compiler schedule,
+ * FSRRA corner case, or floating-point mode.
  *
- * Hardware FSRRA corner-case confirmation: NOT RUN.
+ * Host boundary tests exercise the current implementation. SH-4 target
+ * validation and hardware/emulator confirmation remain NOT RUN.
  */
 
 /* ---- Reference implementation (correctness oracle) ------------------- */
 
+/* Used only by SH-4 approximation fallback and explicit test hooks. */
+#if defined(SHZ_VEC3_TEST_HOOKS) || \
+    (defined(SHZ_VEC3_FAST_PARALLEL) && defined(SH4_TARGET))
 static Bool njIsParallelPL2PL_Reference(const NJS_PLANE *pl1,
                                         const NJS_PLANE *pl2)
 {
@@ -60,6 +64,7 @@ static Bool njIsParallelPL2PL_Reference(const NJS_PLANE *pl1,
 
     return njAbs(dot / (len1 * len2)) > PARALLEL_COS_MIN;
 }
+#endif /* test hooks or SH-4 approximation fallback */
 
 /* ---- SH-4 fast path -------------------------------------------------- */
 
@@ -106,6 +111,12 @@ Bool njIsParallelPL2PL(NJS_PLANE *pl1, NJS_PLANE *pl2)
     shz_vec3_t n1 = shz_vec3_deref(&pl1->vx);
     shz_vec3_t n2 = shz_vec3_deref(&pl2->vx);
 
+    /*
+     * Keep this matched path instruction-compatible with the original
+     * SH4ZAM implementation. Degenerate-input guarding belongs to the
+     * separately gated fast path; do not change the matched instruction
+     * sequence to make it resemble the correctness oracle.
+     */
     Float cosine = shz_vec3_dot(n1, n2) *
                    (shz_vec3_magnitude_inv_fsrra(n1) *
                     shz_vec3_magnitude_inv_fsrra(n2));
