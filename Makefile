@@ -79,7 +79,7 @@ sh4-build: | $(BUILD)
 sh4-disassembly: sh4-build
 	@if test -f $(BUILD)/plane_parallel.o && command -v $(SH_OBJDUMP) >/dev/null 2>&1; then \
 	  $(SH_OBJDUMP) -d $(BUILD)/plane_parallel.o > $(BUILD)/plane_parallel.dis && \
-	  if grep -E '\\b(fipr|fsrra)\\b' $(BUILD)/plane_parallel.dis; then :; \
+	  if grep -E '(^|[[:space:]])(fipr|fsrra)([[:space:]]|$)' $(BUILD)/plane_parallel.dis; then :; \
 	  else echo "sh4-disassembly: FIPR/FSRRA not observed — inspect generated code"; fi; \
 	else \
 	  echo "sh4-disassembly: required object or $(SH_OBJDUMP) unavailable — NOT RUN"; \
