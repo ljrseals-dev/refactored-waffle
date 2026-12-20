@@ -69,17 +69,21 @@ SH_OBJDUMP ?= sh-elf-objdump
 SH_CFLAGS  ?= -ml -m4-single-only -O2 -DSH4_TARGET -DSHZ_VEC3_FAST_PARALLEL
 
 sh4-build: | $(BUILD)
-	@command -v $(SH_CC) >/dev/null 2>&1 || { \
-	   echo "sh4-build: $(SH_CC) not found — NOT RUN"; exit 0; }
-	$(SH_CC) $(SH_CFLAGS) $(CPPFLAGS) -c $(SRC) -o $(BUILD)/plane_parallel.o
-	@echo "sh4-build: compiled $(BUILD)/plane_parallel.o"
+	@if command -v $(SH_CC) >/dev/null 2>&1; then \
+	  $(SH_CC) $(SH_CFLAGS) $(CPPFLAGS) -c $(SRC) -o $(BUILD)/plane_parallel.o && \
+	  echo "sh4-build: compiled $(BUILD)/plane_parallel.o"; \
+	else \
+	  echo "sh4-build: $(SH_CC) not found — NOT RUN"; \
+	fi
 
 sh4-disassembly: sh4-build
-	@command -v $(SH_OBJDUMP) >/dev/null 2>&1 || { \
-	   echo "sh4-disassembly: $(SH_OBJDUMP) not found — NOT RUN"; exit 0; }
-	$(SH_OBJDUMP) -d $(BUILD)/plane_parallel.o > $(BUILD)/plane_parallel.dis
-	@grep -E '\b(fipr|fsrra)\b' $(BUILD)/plane_parallel.dis | head -5 \
-	   || echo "sh4-disassembly: FIPR/FSRRA not observed — see analysis doc"
+	@if test -f $(BUILD)/plane_parallel.o && command -v $(SH_OBJDUMP) >/dev/null 2>&1; then \
+	  $(SH_OBJDUMP) -d $(BUILD)/plane_parallel.o > $(BUILD)/plane_parallel.dis && \
+	  if grep -E '\\b(fipr|fsrra)\\b' $(BUILD)/plane_parallel.dis; then :; \
+	  else echo "sh4-disassembly: FIPR/FSRRA not observed — inspect generated code"; fi; \
+	else \
+	  echo "sh4-disassembly: required object or $(SH_OBJDUMP) unavailable — NOT RUN"; \
+	fi
 
 clean:
 	rm -rf $(BUILD)
