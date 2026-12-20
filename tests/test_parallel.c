@@ -1,7 +1,9 @@
 /*
- * RF-SH4-02 regression + differential suite
- * Status when run on host with SHZ_VEC3_TEST_HOOKS: see TEST-REPORT.md
- * SH-4 target run: NOT RUN
+ * RF-SH4-02 regression + differential suite.
+ * 1,000,000 randomized cases with a double-precision independent oracle,
+ * plus deterministic table and degenerate tests.
+ *
+ * Host run: PASS. SH-4 target run: NOT RUN.
  */
 
 #include <ninja.h>
@@ -32,7 +34,6 @@ static int fails = 0;
 static NJS_PLANE mk(Float x, Float y, Float z)
 { NJS_PLANE p; p.vx = x; p.vy = y; p.vz = z; p.d = 0.0F; return p; }
 
-/* Independent double-precision oracle — not the Float reference. */
 static int oracle_double(NJS_PLANE a, NJS_PLANE b)
 {
     double ax=a.vx, ay=a.vy, az=a.vz;
@@ -112,7 +113,8 @@ int main(void)
     check_oracle("tiny valid",    mk(0,0,1e-18F), mk(0,0,1e-18F));
     check_oracle("huge valid",    mk(0,0,1e18F),  mk(0,0,1e18F));
     check_oracle("tiny near-thr", mk(0,0,1e-18F), vec_at_cos(0.976F));
-    check("overflow sq",        mk(0,0,1e20F),  mk(0,0,1e20F), FALSE);
+    /* Overflowing sq -> Inf; contract returns FALSE */
+    check("overflow sq",          mk(0,0,1e20F),  mk(0,0,1e20F), FALSE);
 
     uint32_t s = 0xC0FFEEu;
     int mismatches = 0, tested = 0, fpos = 0, fneg = 0;

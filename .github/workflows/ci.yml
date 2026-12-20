@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build
         run: make all CC=gcc
-      - name: Unit + differential tests
+      - name: Unit + differential tests (1M)
         run: make test CC=gcc
       - name: Boundary sweep
         run: make brute CC=gcc
@@ -43,7 +43,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - name: Attempt SH-4 build (NOT RUN if toolchain absent)
+      - name: Attempt SH-4 build (prints NOT RUN if toolchain absent)
         run: make sh4-build
       - name: Attempt SH-4 disassembly
         run: make sh4-disassembly

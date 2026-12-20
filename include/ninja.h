@@ -1,3 +1,7 @@
+/*
+ * ninja.h — host stub for Sega Ninja plane API.
+ * Real Ninja headers take precedence on target builds.
+ */
 #ifndef NINJA_H
 #define NINJA_H
 
@@ -19,4 +23,4 @@ Bool njIsParallelPL2PL_Fast(const NJS_PLANE *a, const NJS_PLANE *b);
 #endif
 #endif
 
-#endif
+#endif /* NINJA_H */

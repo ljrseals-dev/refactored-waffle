@@ -4,23 +4,45 @@ SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast).
 
 ## Contract
 
-```
-|dot(n1, n2) / (|n1| * |n2|)| > 0.975F
-```
+    |dot(n1, n2) / (|n1| * |n2|)| > 0.975F
+
+- Anti-parallel normals count as parallel.
+- Perpendicular normals do not.
+- Plane distance `d` is ignored.
+- Zero / subnormal-squared / NaN / Inf normals return `FALSE`.
 
 ## Host quick start
 
-```sh
-make test    # 1M differential + deterministic table (failures propagate)
-make brute   # ±256 ULP boundary (1026 cases)
-make bench   # HOST-ONLY microbench (not SH-4 data)
-```
+    make test      # 1,000,000 differential + deterministic table (failures propagate)
+    make brute     # ±256 ULP boundary (1,026 cases)
+    make bench     # HOST-ONLY microbench (not SH-4 data)
+    make test-sanitize
+    make test-strict
+
+## SH-4 targets (require KallistiOS toolchain)
+
+    make sh4-build        # compiles; prints NOT RUN if sh-elf-gcc absent
+    make sh4-disassembly  # objdump; prints NOT RUN if sh-elf-objdump absent
+
+## Feature gates
+
+| Macro                    | Effect                                         |
+|--------------------------|------------------------------------------------|
+| `SHZ_VEC3_FAST_PARALLEL` | Enable SH-4 fast path (with `SH4_TARGET`)      |
+| `SH4_TARGET`             | Confirm target is SH-4                        |
+| `NONMATCHING`            | Original scalar path for matched builds        |
+| `SHZ_VEC3_TEST_HOOKS`    | Export reference/fast entry points for tests   |
 
 ## Status
 
-**BLOCKED** for target evidence. Host tests and sources are complete.
-No cycle estimates. No fabricated models. `tests/bench_model.c` deleted.
-Makefile no longer uses `|| true`.
+**PARTIAL** — host tests and sources complete. Target evidence
+(SH-4 compile, FIPR/FSRRA disassembly, Dreamcast benchmarks) is
+**NOT RUN** pending a KallistiOS toolchain or SH-4 emulator.
 
-Claimed upstream `ljrseals-dev/refactored-waffle` was not found on GitHub
-at authoring time. This tree is a local, host-validated artifact only.
+This repository is the canonical RF-SH4-02 tree, seeded from the
+RF-SH4-01 local artifact. `tests/bench_model.c` from RF-SH4-01 has been
+deleted (fabricated cycle estimate). No cycle counts are claimed.
+
+## License
+
+MIT (see `LICENSE`).

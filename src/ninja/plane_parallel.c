@@ -9,6 +9,9 @@
  *   SHZ_VEC3_FAST_PARALLEL && SH4_TARGET : FIPR + FSRRA fast path
  *   !NONMATCHING                         : SH4ZAM matched path (unchanged)
  *   NONMATCHING                          : original scalar path (unchanged)
+ *
+ * Status: WRITTEN — host-compilable with SHZ_VEC3_TEST_HOOKS and
+ *         SH4ZAM_HOST_SHIM. Target compile: NOT RUN.
  */
 
 #include <ninja.h>
@@ -22,14 +25,14 @@
 /*
  * Analytic error budget (boundary region, |cos| ~ 0.975, no dot
  * cancellation amplification because aligned components dominate):
- *   3*u (dot magnitudes) + 2*(2^-22) (FSRRA) + 2*u (final muls)
+ *   3u (dot magnitudes) + 2*(2^-22) (FSRRA) + 2u (final muls)
  *   with u = 2^-24  =>  ~= 13u  ~= 7.75e-7
  * Fallback band 2e-6 => ~2.5x margin.
  *
  * Hardware FSRRA corner-case confirmation: NOT RUN.
  */
 
-/* ---- Reference implementation (correctness oracle, host + target) --- */
+/* ---- Reference implementation (correctness oracle) ------------------- */
 
 static Bool njIsParallelPL2PL_Reference(const NJS_PLANE *pl1,
                                         const NJS_PLANE *pl2)
@@ -58,7 +61,7 @@ static Bool njIsParallelPL2PL_Reference(const NJS_PLANE *pl1,
     return njAbs(dot / (len1 * len2)) > PARALLEL_COS_MIN;
 }
 
-/* ---- SH-4 fast path ------------------------------------------------- */
+/* ---- SH-4 fast path -------------------------------------------------- */
 
 #if defined(SHZ_VEC3_FAST_PARALLEL) && defined(SH4_TARGET)
 
@@ -90,7 +93,7 @@ static Bool njIsParallelPL2PL_SH4(const NJS_PLANE *pl1,
 
 #endif /* SHZ_VEC3_FAST_PARALLEL && SH4_TARGET */
 
-/* ---- Public entry point -------------------------------------------- */
+/* ---- Public entry point --------------------------------------------- */
 
 Bool njIsParallelPL2PL(NJS_PLANE *pl1, NJS_PLANE *pl2)
 {

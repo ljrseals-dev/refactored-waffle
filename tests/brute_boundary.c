@@ -1,3 +1,7 @@
+/*
+ * RF-SH4-02 exhaustive ±256 ULP boundary sweep around |cos| = 0.975F
+ * 1026 cases. Host PASS. SH-4 target: NOT RUN.
+ */
 #include <ninja.h>
 #include <sg_xpt.h>
 #include <stdio.h>

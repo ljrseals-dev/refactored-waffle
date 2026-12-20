@@ -1,5 +1,6 @@
 /*
- * Host-only microbenchmark. NOT SH-4 data. Results labeled HOST-ONLY.
+ * RF-SH4-02 host-only microbenchmark.
+ * NOT SH-4 data. Output is prefixed HOST-ONLY.
  */
 #include <ninja.h>
 #include <sg_xpt.h>
@@ -14,11 +15,16 @@ int main(void)
 {
     NJS_PLANE a = {0,0,1,0}, b = {0,0,1,0};
     volatile int acc = 0;
-    clock_t t0 = clock();
+    struct timespec t0, t1;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &t0) != 0) {
+        printf("HOST-ONLY: clock_gettime unavailable\n");
+        return 1;
+    }
     for (int i = 0; i < N; i++) acc += njIsParallelPL2PL(&a, &b);
-    clock_t t1 = clock();
-    double sec = (double)(t1 - t0) / (double)CLOCKS_PER_SEC;
-    printf("HOST-ONLY: %.2f ns/call (%d)\n", (sec * 1e9) / N, acc);
-    printf("HOST-ONLY: not SH-4 performance; excluded from acceptance.\n");
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+    double ns = (t1.tv_sec - t0.tv_sec) * 1e9 +
+                (t1.tv_nsec - t0.tv_nsec);
+    printf("HOST-ONLY: %.2f ns/call (%d)\n", ns / N, acc);
     return 0;
 }
