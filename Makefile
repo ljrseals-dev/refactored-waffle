@@ -1,6 +1,6 @@
 # RF-SH4-02 Makefile
 # Test targets propagate failures — no `|| true` anywhere.
-# No synthetic SH-4 cycle model or cycle estimates are built.
+# bench_model.c is an honest stub only; it does not estimate SH-4 cycles.
 
 CC         ?= cc
 CFLAGS     ?= -std=c99 -Wall -Wextra -Wpedantic -Werror -O2
@@ -11,12 +11,13 @@ BUILD := build
 TEST_BIN  := $(BUILD)/test_parallel
 BRUTE_BIN := $(BUILD)/brute_boundary
 BENCH_BIN := $(BUILD)/benchmark_parallel
+MODEL_BIN := $(BUILD)/bench_model
 SRC       := src/ninja/plane_parallel.c
 
-.PHONY: all clean test brute bench test-sanitize test-strict \
+.PHONY: all clean test brute bench model test-sanitize test-strict \
         test-differential sh4-build sh4-disassembly
 
-all: $(TEST_BIN) $(BRUTE_BIN) $(BENCH_BIN)
+all: $(TEST_BIN) $(BRUTE_BIN) $(BENCH_BIN) $(MODEL_BIN)
 
 $(BUILD):
 	@mkdir -p $(BUILD)
@@ -33,6 +34,9 @@ $(BENCH_BIN): $(SRC) tests/benchmark_parallel.c | $(BUILD)
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(POSIX_DEFS) -DSH4ZAM_HOST_SHIM \
 	      $(SRC) tests/benchmark_parallel.c -lm -o $@
 
+$(MODEL_BIN): tests/bench_model.c | $(BUILD)
+	$(CC) $(CFLAGS) $(CPPFLAGS) tests/bench_model.c -o $@
+
 # Test targets: failures propagate (non-zero exit).
 test: $(TEST_BIN)
 	./$(TEST_BIN)
@@ -42,6 +46,10 @@ brute: $(BRUTE_BIN)
 
 bench: $(BENCH_BIN)
 	./$(BENCH_BIN)
+
+# Honest signpost only; no timing model or performance estimate.
+model: $(MODEL_BIN)
+	./$(MODEL_BIN)
 
 test-differential: test
 
@@ -72,7 +80,7 @@ sh4-build: | $(BUILD)
 sh4-disassembly: sh4-build
 	@if test -f $(BUILD)/plane_parallel.o && command -v $(SH_OBJDUMP) >/dev/null 2>&1; then \
 	  $(SH_OBJDUMP) -d $(BUILD)/plane_parallel.o > $(BUILD)/plane_parallel.dis && \
-	  if grep -E '(^|[[:space:]])(fipr|fsrra)([[:space:]]|$)' $(BUILD)/plane_parallel.dis; then :; \
+	  if grep -E '(^|[[:space:]])(fipr|fsrra)([[:space:]]|$$)' $(BUILD)/plane_parallel.dis; then :; \
 	  else echo "sh4-disassembly: FIPR/FSRRA not observed — inspect generated code"; fi; \
 	else \
 	  echo "sh4-disassembly: required object or $(SH_OBJDUMP) unavailable — NOT RUN"; \
