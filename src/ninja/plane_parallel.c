@@ -34,6 +34,9 @@
 
 /* ---- Reference implementation (correctness oracle) ------------------- */
 
+/* Used only by SH-4 approximation fallback and explicit test hooks. */
+#if defined(SHZ_VEC3_TEST_HOOKS) || \
+    (defined(SHZ_VEC3_FAST_PARALLEL) && defined(SH4_TARGET))
 static Bool njIsParallelPL2PL_Reference(const NJS_PLANE *pl1,
                                         const NJS_PLANE *pl2)
 {
@@ -60,6 +63,7 @@ static Bool njIsParallelPL2PL_Reference(const NJS_PLANE *pl1,
 
     return njAbs(dot / (len1 * len2)) > PARALLEL_COS_MIN;
 }
+#endif /* test hooks or SH-4 approximation fallback */
 
 /* ---- SH-4 fast path -------------------------------------------------- */
 
