@@ -1,6 +1,7 @@
-# refactored-waffle — RF-SH4-02
+# refactored-waffle — RF-SH4-03
 
-SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast).
+SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast),
+with an optional C++20 host compatibility adapter.
 
 ## Contract
 
@@ -13,12 +14,26 @@ SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast).
 
 ## Host quick start
 
-    make test          # 1,000,000 differential + deterministic table
-    make brute         # ±256 ULP boundary sweep (1,026 cases)
-    make bench         # HOST-ONLY microbenchmark; not SH-4 data
-    make model         # honest NOT RUN signpost; no cycle estimates
+    make clean
+    make all             # C99 baseline plus optional C++20 host executable
+    make test            # 1,000,000 C differential cases
+    make brute           # ±256 ULP boundary sweep (1,026 cases)
+    make cpp20-test      # mixed C99/C++20 link + 100,000 parity pairs
+    make cpp20-abi       # inspect unmangled C symbol with nm
+    make bench           # HOST-ONLY microbenchmark; not SH-4 data
+    make model           # honest NOT RUN signpost; no cycle estimates
     make test-sanitize
     make test-strict
+
+The C++20 adapter is in `include/ninja_cpp20.hpp`, namespace
+`ninja::geometry`, function `is_parallel(NJS_PLANE&, NJS_PLANE&)`.
+It is a thin, `noexcept` call-through. It does not own memory, normalize
+vectors, change tolerances, or replace the C entry point.
+
+The production implementation remains C99. The public
+`njIsParallelPL2PL(NJS_PLANE*, NJS_PLANE*)` symbol and signature remain
+unchanged; `include/ninja.h` declares it with C linkage for C++ consumers.
+C++ is host-only and is not required by SH-4 target rules.
 
 ## SH-4 targets (require KallistiOS / SH-4 toolchain)
 
@@ -36,21 +51,17 @@ SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast).
 
 ## Status
 
-**PARTIAL.** Host source and test targets are present. SH-4 compilation,
-FIPR/FSRRA disassembly verification, and Dreamcast/emulator benchmarks
-remain **NOT RUN** until a real target toolchain or device is available.
+RF-SH4-03 C++20 adapter and host tests are **WRITTEN**. Compiler and CI
+results must be taken from the exact branch/head workflow runs; no test
+result is claimed by this documentation alone.
 
-`tests/bench_model.c` is restored as an explanatory stub. It prints no
-cycle counts, latency estimates, or speedup ratios. It is not a model of
-the SH-4 pipeline. `make bench` is host-only and must not be presented
-as Dreamcast performance evidence.
+SH-4 compilation, FIPR/FSRRA disassembly verification, and
+Dreamcast/emulator benchmarks remain **NOT RUN** until a real target
+toolchain or device is available.
 
-## Language and ABI
-
-The production entry point remains C99 to preserve the Sega Ninja C ABI.
-Do not mechanically convert the target implementation to C++ or change
-the exported function signature. C++ host tools or wrappers may be added
-only if they preserve the C linkage and are separately tested.
+`tests/bench_model.c` is an explanatory stub. It prints no cycle counts,
+latency estimates, or speedup ratios. `make bench` is host-only and must
+not be presented as Dreamcast performance evidence.
 
 ## License
 
