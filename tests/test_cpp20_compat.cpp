@@ -80,6 +80,6 @@ int main()
         std::printf("RF-SH4-03 C++20 compatibility: %d failures\n", failures);
         return 1;
     }
-    std::puts("RF-SH4-03 C++20 compatibility: PASS (100015 parity cases)");
+    std::puts("RF-SH4-03 C++20 compatibility: PASS (100016 parity cases)");
     return 0;
 }
