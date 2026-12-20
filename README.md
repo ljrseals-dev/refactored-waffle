@@ -13,35 +13,44 @@ SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast).
 
 ## Host quick start
 
-    make test      # 1,000,000 differential + deterministic table (failures propagate)
-    make brute     # ±256 ULP boundary (1,026 cases)
-    make bench     # HOST-ONLY microbench (not SH-4 data)
+    make test          # 1,000,000 differential + deterministic table
+    make brute         # ±256 ULP boundary sweep (1,026 cases)
+    make bench         # HOST-ONLY microbenchmark; not SH-4 data
+    make model         # honest NOT RUN signpost; no cycle estimates
     make test-sanitize
     make test-strict
 
-## SH-4 targets (require KallistiOS toolchain)
+## SH-4 targets (require KallistiOS / SH-4 toolchain)
 
     make sh4-build        # compiles; prints NOT RUN if sh-elf-gcc absent
-    make sh4-disassembly  # objdump; prints NOT RUN if sh-elf-objdump absent
+    make sh4-disassembly  # objdump; prints NOT RUN if object/tool unavailable
 
 ## Feature gates
 
-| Macro                    | Effect                                         |
-|--------------------------|------------------------------------------------|
-| `SHZ_VEC3_FAST_PARALLEL` | Enable SH-4 fast path (with `SH4_TARGET`)      |
-| `SH4_TARGET`             | Confirm target is SH-4                        |
-| `NONMATCHING`            | Original scalar path for matched builds        |
-| `SHZ_VEC3_TEST_HOOKS`    | Export reference/fast entry points for tests   |
+| Macro | Effect |
+|---|---|
+| `SHZ_VEC3_FAST_PARALLEL` | Enable SH-4 fast path with `SH4_TARGET` |
+| `SH4_TARGET` | Confirm target is SH-4 |
+| `NONMATCHING` | Select original scalar path |
+| `SHZ_VEC3_TEST_HOOKS` | Export reference/fast entry points for tests |
 
 ## Status
 
-**PARTIAL** — host tests and sources complete. Target evidence
-(SH-4 compile, FIPR/FSRRA disassembly, Dreamcast benchmarks) is
-**NOT RUN** pending a KallistiOS toolchain or SH-4 emulator.
+**PARTIAL.** Host source and test targets are present. SH-4 compilation,
+FIPR/FSRRA disassembly verification, and Dreamcast/emulator benchmarks
+remain **NOT RUN** until a real target toolchain or device is available.
 
-This repository is the canonical RF-SH4-02 tree, seeded from the
-RF-SH4-01 local artifact. `tests/bench_model.c` from RF-SH4-01 has been
-deleted (fabricated cycle estimate). No cycle counts are claimed.
+`tests/bench_model.c` is restored as an explanatory stub. It prints no
+cycle counts, latency estimates, or speedup ratios. It is not a model of
+the SH-4 pipeline. `make bench` is host-only and must not be presented
+as Dreamcast performance evidence.
+
+## Language and ABI
+
+The production entry point remains C99 to preserve the Sega Ninja C ABI.
+Do not mechanically convert the target implementation to C++ or change
+the exported function signature. C++ host tools or wrappers may be added
+only if they preserve the C linkage and are separately tested.
 
 ## License
 
