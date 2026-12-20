@@ -1,11 +1,6 @@
-# reimagined-fiesta — RF-SH4-01
+# refactored-waffle — RF-SH4-02
 
-**SH-4 Vectorized Plane Parallelism Optimization**
-
-This repository captures the complete engineering process for replacing the scalar  
-`njIsParallelPL2PL` routine (Sega Ninja math library / Dreamcast) with an  
-architecture-aware implementation that uses SH-4 FIPR and FSRRA via the SH4ZAM  
-vector API.
+SH-4 vectorized `njIsParallelPL2PL` optimization (Sega Ninja / Dreamcast).
 
 ## Contract
 
@@ -13,43 +8,19 @@ vector API.
 |dot(n1, n2) / (|n1| * |n2|)| > 0.975F
 ```
 
-- Anti-parallel normals count as parallel.
-- Plane distance `d` is ignored.
-- Degenerate (zero / subnormal / NaN / Inf) normals return `FALSE`.
-
-## Quick start (host)
+## Host quick start
 
 ```sh
-make test    # correctness + differential
-make bench   # host micro-benchmark (not SH-4 cycles)
-```
-
-## Feature gates
-
-| Macro                        | Effect                                              |
-|------------------------------|-----------------------------------------------------|
-| `SHZ_VEC3_FAST_PARALLEL`     | Enable the new fast path                            |
-| `SH4_TARGET`                 | Confirm target is SH-4 (required with above)        |
-| `NONMATCHING`                | Original scalar path for matched decomp builds      |
-| `SHZ_VEC3_TEST_HOOKS`        | Export reference / fast entry points for tests      |
-
-## Layout
-
-```
-src/ninja/plane_parallel.c   # implementation
-tests/test_parallel.c        # regression suite
-tests/benchmark_parallel.c   # host micro-bench
-include/                     # host stubs (real headers come from SDK / SH4ZAM)
-docs/engineering/            # RF-SH4-01 design, recon, validation, benchmarks
+make test    # 1M differential + deterministic table (failures propagate)
+make brute   # ±256 ULP boundary (1026 cases)
+make bench   # HOST-ONLY microbench (not SH-4 data)
 ```
 
 ## Status
 
-All source and documentation is written for drop-in use.  
-Live repository reconnaissance, SH-4 toolchain compilation, cycle measurements,  
-and PR creation require an environment with those tools (see the master  
-engineering prompt and the ENGINEERING REPORT).
+**BLOCKED** for target evidence. Host tests and sources are complete.
+No cycle estimates. No fabricated models. `tests/bench_model.c` deleted.
+Makefile no longer uses `|| true`.
 
-## License
-
-MIT (or the license of the parent Ninja / SH4ZAM tree when integrated).
+Claimed upstream `ljrseals-dev/refactored-waffle` was not found on GitHub
+at authoring time. This tree is a local, host-validated artifact only.

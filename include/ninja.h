@@ -1,38 +1,22 @@
-/*
- * Minimal Ninja / NJS_PLANE stubs for host testing of RF-SH4-01.
- * In a real Dreamcast / KallistiOS tree these come from the SDK.
- */
-
 #ifndef NINJA_H
 #define NINJA_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <sg_xpt.h>
 
-typedef float Float;
-typedef int   Bool;
-
-#ifndef TRUE
-#define TRUE  1
-#define FALSE 0
-#endif
-
-/* Plane: normal (vx,vy,vz) + distance d */
-typedef struct {
-    Float vx, vy, vz;
+typedef struct NJS_PLANE {
+    Float vx;
+    Float vy;
+    Float vz;
     Float d;
 } NJS_PLANE;
 
-/* Public API under test */
 Bool njIsParallelPL2PL(NJS_PLANE *pl1, NJS_PLANE *pl2);
 
-/* Math helpers (host stubs) */
-Float njSqrt(Float x);
-Float njAbs(Float x);
-
-#ifdef __cplusplus
-}
+#ifdef SHZ_VEC3_TEST_HOOKS
+Bool njIsParallelPL2PL_Ref(const NJS_PLANE *a, const NJS_PLANE *b);
+#if defined(SHZ_VEC3_FAST_PARALLEL) && defined(SH4_TARGET)
+Bool njIsParallelPL2PL_Fast(const NJS_PLANE *a, const NJS_PLANE *b);
+#endif
 #endif
 
-#endif /* NINJA_H */
+#endif
