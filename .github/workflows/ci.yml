@@ -1,4 +1,4 @@
-name: RF-SH4-02 CI
+name: RF-SH4 CI
 
 on:
   push:
@@ -11,34 +11,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
-        run: make all CC=gcc
+      - name: Build C99 and optional C++20 host targets
+        run: make all CC=gcc CXX=g++
       - name: Run honest model signpost
         run: make model CC=gcc
       - name: Unit + differential tests (1M)
         run: make test CC=gcc
       - name: Boundary sweep
         run: make brute CC=gcc
-      - name: Strict warnings
+      - name: Strict C warnings
         run: make test-strict CC=gcc
+      - name: C++20 wrapper parity
+        run: make cpp20-test CC=gcc CXX=g++
+      - name: C ABI symbol
+        run: make cpp20-abi CC=gcc CXX=g++
 
   host-clang:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
-        run: make all CC=clang
+      - name: Build C99 and C++20 host targets
+        run: make all CC=clang CXX=clang++
       - name: Unit + differential tests
         run: make test CC=clang
       - name: Boundary sweep
         run: make brute CC=clang
+      - name: C++20 wrapper parity
+        run: make cpp20-test CC=clang CXX=clang++
+      - name: C ABI symbol
+        run: make cpp20-abi CC=clang CXX=clang++
 
   sanitizers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: ASan + UBSan
+      - name: C ASan + UBSan
         run: make test-sanitize CC=clang
+      - name: C++20 ASan + UBSan
+        run: |
+          make clean
+          make cpp20-test CC=clang CXX=clang++ CFLAGS="-std=c99 -Wall -Wextra -Wpedantic -Werror -O1 -fsanitize=address,undefined -fno-omit-frame-pointer" CXXFLAGS="-std=c++20 -Wall -Wextra -Wpedantic -Werror -O1 -fsanitize=address,undefined -fno-omit-frame-pointer"
 
   sh4-cross:
     runs-on: ubuntu-latest
