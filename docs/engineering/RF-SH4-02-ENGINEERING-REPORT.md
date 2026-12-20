@@ -1,24 +1,32 @@
 # RF-SH4-02 Engineering Report
 
-PROJECT:      RF-SH4-02
-REPOSITORY:   ljrseals-dev/refactored-waffle
-BASE COMMIT:  98774d99d76f32864419f0c0f01066f5f24985cb
-FEATURE BRANCH: NOT CREATED
-PR:           NOT CREATED
+PROJECT:       RF-SH4-02
+REPOSITORY:    ljrseals-dev/refactored-waffle
+BASE BRANCH:   main
+BASE COMMIT:   c36264eef246ae00c10861326c65aab1406320d3
+WORK BRANCH:   fix/rf-sh4-02-ci-and-sh4-skip
+PULL REQUEST:  https://github.com/ljrseals-dev/refactored-waffle/pull/1
+PR STATUS:     OPEN — NOT MERGED
 
-RECONNAISSANCE:         PARTIAL
-IMPLEMENTATION:         WRITTEN — host-compilable
-NUMERICAL CORRECTNESS:  HOST PASS
-RANDOMIZED TESTS:       HOST PASS — 1,000,000 / 0 mismatches
-BOUNDARY TESTS:         HOST PASS — 1,026 / 0 fails
-GCC:                    HOST PASS
-CLANG / ASAN / UBSAN:   NOT RUN this session
-SH-4 CROSS-COMPILATION: NOT RUN
-ASSEMBLY / FIPR / FSRRA: NOT VERIFIED
-DREAMCAST BENCHMARK:    NOT RUN
-CI:                     WORKFLOW EXISTS; RUN STATUS NOT VERIFIED
-INDEPENDENT REVIEW:     NOT RUN
+## Repair contents
 
-FILES: full tree (20+ files). tests/bench_model.c ABSENT (deleted).
+- Restored `tests/bench_model.c` as an honest NOT RUN signpost.
+- Restored `MODEL_BIN`, the `model` target, and inclusion in `all`.
+- Updated README quick-start and language/ABI notes.
+- Corrected reconnaissance and design documents to distinguish the stub from a real SH-4 cycle model.
+- Retained the C99 production ABI; no unapproved C-to-C++ conversion was made.
 
-FINAL STATUS: PARTIAL — host-validated; target evidence pending.
+## Evidence status
+
+HOST TESTS:              NOT RUN for the latest repair head in this record
+GCC / CLANG CI:          NOT REPORTED for latest repair head
+ASAN / UBSAN:            NOT REPORTED for latest repair head
+SH-4 CROSS-COMPILATION:  NOT RUN
+FIPR / FSRRA DISASSEMBLY: NOT RUN
+DREAMCAST BENCHMARK:     NOT RUN
+CYCLE MODEL:             NOT IMPLEMENTED; explanatory stub only
+C++ MIGRATION:           NOT PERFORMED; ABI scope requires confirmation
+
+Earlier successful CI runs validate only the exact commit SHAs named in their run records. They do not automatically validate this later repair head.
+
+FINAL STATUS: PARTIAL — repair branch updated; current-head CI and target evidence pending.
