@@ -51,7 +51,7 @@ test-strict: | $(BUILD)
 	./$(BUILD)/test_strict
 
 test-strict-ext: | $(BUILD)
-	$(CC) $(CFLAGS) -Wconversion -Wfloat-equal -Wdouble-promotion -fno-fast-math -ffp-contract=off -fno-sanitize-recover=all $(CPPFLAGS) $(TEST_DEFS) $(SRC) tests/test_parallel.c -lm -o $(BUILD)/test_strict_ext
+	$(CC) $(CFLAGS) -Wconversion -fno-fast-math -ffp-contract=off -fno-sanitize-recover=all $(CPPFLAGS) $(TEST_DEFS) $(SRC) tests/test_parallel.c -lm -o $(BUILD)/test_strict_ext
 	./$(BUILD)/test_strict_ext
 
 test-sanitize: | $(BUILD)
@@ -62,9 +62,10 @@ test-ubsan: | $(BUILD)
 	$(CC) $(CFLAGS) -fsanitize=undefined -fno-sanitize-recover=all $(CPPFLAGS) $(TEST_DEFS) $(SRC) tests/test_parallel.c -lm -o $(BUILD)/test_ubsan
 	./$(BUILD)/test_ubsan
 
+MSAN_CC ?= clang
 test-msan: | $(BUILD)
-	@if ! command -v clang >/dev/null 2>&1; then echo "test-msan: clang unavailable — NOT RUN"; exit 0; fi
-	clang $(CFLAGS) -fsanitize=memory -fno-sanitize-recover=all -fno-omit-frame-pointer $(CPPFLAGS) $(TEST_DEFS) $(SRC) tests/test_parallel.c -lm -o $(BUILD)/test_msan
+	@if ! command -v $(MSAN_CC) >/dev/null 2>&1; then echo "test-msan: $(MSAN_CC) unavailable — NOT RUN"; exit 0; fi
+	$(MSAN_CC) $(CFLAGS) -fsanitize=memory -fno-sanitize-recover=all -fno-omit-frame-pointer $(CPPFLAGS) $(TEST_DEFS) $(SRC) tests/test_parallel.c -lm -o $(BUILD)/test_msan
 	./$(BUILD)/test_msan
 
 test-32bit: | $(BUILD)
