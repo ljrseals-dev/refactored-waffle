@@ -5,8 +5,8 @@ Status: PARTIALLY VERIFIED — exact-head CI pending; SH-4 SDK and runtime evide
 - Repository: `ljrseals-dev/refactored-waffle`
 - Branch: `feat/rf-sh4-05-compiler-qualification`
 - Base commit: `7329693ce345240bf50466ccc8e72583138477f8`
-- Head commit: PENDING final CI/PR creation
-- Parent PR #5: MERGED at `7329693ce345240bf50466ccc8e72583138477f8`
+- Head commit: `b6c0a20becd883e1dbd22f2279d067747e186cf3`
+- Parent PR #5: MERGED at `7329693ce345240bf50466ccc8e72583138477f8`\n- Draft PR #6: https://github.com/ljrseals-dev/refactored-waffle/pull/6
 - Prior RF-SH4-04 CI run: `50698897547` (failure)
 
 ## Scope
@@ -46,7 +46,7 @@ RF-SH4-04 run `50698897547`:
 | Host benchmark | RF-SH4-05 CI pending |
 | Dreamcast / emulator benchmark | NOT RUN — SH-4 execution environment unavailable |
 | Independent review | NOT RUN |
-| Draft PR | PENDING |
+| Draft PR | VERIFIED — PR #6 open, draft, not merged |
 
 ## Acceptance
 
