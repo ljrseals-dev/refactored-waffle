@@ -93,7 +93,8 @@ int main(void)
     Float c_hi = nextafterf(0.975F, 2.0F);
     check("cos = 0.974",           Z, vec_at_cos(0.974F), FALSE);
     check("cos = 0.976",           Z, vec_at_cos(0.976F), TRUE);
-    check("cos == 0.975 exactly",  Z, vec_at_cos(0.975F), FALSE);
+    /* vec_at_cos() stores rounded float components; compare the represented vector to the independent oracle. */
+    check_oracle("nominal cos 0.975 rounded", Z, vec_at_cos(0.975F));
     check("cos just below",        Z, vec_at_cos(c_lo),   FALSE);
     check("cos just above",        Z, vec_at_cos(c_hi),   TRUE);
     check("|cos| just below neg",  Z, mk(-vec_at_cos(c_lo).vx, 0, -c_lo), FALSE);
@@ -102,6 +103,7 @@ int main(void)
     check("unnormalized parallel", mk(0,0,7.5F), mk(0,0,0.25F), TRUE);
     check("unnormalized anti",     mk(0,0,7.5F), mk(0,0,-2.0F), TRUE);
 
+    check("subnormal first", mk(nextafterf(0.0F, 1.0F), 0, 0), Z, FALSE);
     check("zero first",   mk(0,0,0), Z, FALSE);
     check("zero second",  Z, mk(0,0,0), FALSE);
     check("both zero",    mk(0,0,0), mk(0,0,0), FALSE);
