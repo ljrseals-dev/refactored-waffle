@@ -71,6 +71,24 @@ static void check_oracle(const char *name, NJS_PLANE a, NJS_PLANE b)
     }
 }
 
+static void check_boundary_rounding(const char *name, NJS_PLANE a, NJS_PLANE b)
+{
+    int oracle = oracle_double(a, b);
+    Bool got = njIsParallelPL2PL(&a, &b);
+    /*
+     * The double oracle sees the stored vector's exact ratio just above
+     * 0.975F. The legacy binary32 path rounds its norm/cosine to the
+     * threshold itself, so strict '>' returns FALSE. Preserve and report
+     * this documented boundary distinction; do not change matched behavior.
+     */
+    if (oracle != 1 || got != FALSE) {
+        printf("FAIL %-28s oracle=%d binary32=%d\\n", name, oracle, (int)got);
+        fails++;
+    } else {
+        printf("ok   %-28s oracle=1 binary32=0 (documented rounding)\\n", name);
+    }
+}
+
 static NJS_PLANE vec_at_cos(Float c)
 {
     Float s = sqrtf(fmaxf(0.0F, 1.0F - c * c));
@@ -96,7 +114,7 @@ int main(void)
     check("cos = 0.974",           Z, vec_at_cos(0.974F), FALSE);
     check("cos = 0.976",           Z, vec_at_cos(0.976F), TRUE);
     /* vec_at_cos() stores rounded float components; compare the represented vector to the independent oracle. */
-    check_oracle("nominal cos 0.975 rounded", Z, vec_at_cos(0.975F));
+    check_boundary_rounding("nominal cos 0.975 rounded", Z, vec_at_cos(0.975F));
     check("cos just below",        Z, vec_at_cos(c_lo),   FALSE);
     check("cos just above",        Z, vec_at_cos(c_hi),   TRUE);
     check("|cos| just below neg",  Z, mk(-vec_at_cos(c_lo).vx, 0, -c_lo), FALSE);
