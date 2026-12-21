@@ -85,10 +85,10 @@ static void check_boundary_rounding(const char *name, NJS_PLANE a, NJS_PLANE b)
      * or change the legacy matched implementation to satisfy the test.
      */
     if (oracle != 1) {
-        printf("FAIL %-28s oracle=%d expected=1\\n", name, oracle);
+        printf("FAIL %-28s oracle=%d expected=1\n", name, oracle);
         fails++;
     } else {
-        printf("boundary %-24s oracle=1 implementation=%d FLT_EVAL_METHOD=%d\\n",
+        printf("boundary %-24s oracle=1 implementation=%d FLT_EVAL_METHOD=%d\n",
                name, (int)got, FLT_EVAL_METHOD);
     }
 }
