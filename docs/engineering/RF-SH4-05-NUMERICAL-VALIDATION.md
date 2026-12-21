@@ -12,7 +12,7 @@ Anti-parallel vectors count as parallel. Zero, subnormal-squared, NaN, and infin
 
 The existing suite includes identical, parallel, antiparallel, perpendicular, near-threshold, zero, NaN, infinity, tiny/large magnitudes, overflow, and one-million fixed-seed differential cases against a double-precision oracle.
 
-RF-SH4-05 adds an explicit subnormal vector case and checks the nominal 0.975 boundary against the independent double-precision oracle. The oracle must use the exact promoted binary32 production threshold, `(double)0.975F`, rather than the distinct binary64 literal `0.975`. The input components are stored as binary32 values; the oracle promotes those actual stored values to double for dot-product and norm evaluation. This preserves the strict `>` contract without introducing a threshold-representation mismatch.
+RF-SH4-05 adds an explicit subnormal vector case and retains the independent double-precision oracle with the exact promoted production threshold `(double)0.975F`. The nominal boundary vector is an intentional, separately asserted rounding case: its stored binary32 components have a double-precision cosine slightly above the threshold, while the legacy binary32 dot/norm calculation rounds the cosine to the threshold itself. Because the production comparison is strict `>`, the binary32 implementation returns FALSE while the double oracle returns TRUE for this one constructed boundary vector. The test now asserts and labels this expected precision distinction instead of incorrectly treating it as an ordinary oracle-parity case. Randomized and non-boundary differential cases continue to compare against the independent oracle. The matched SH4ZAM path is unchanged.
 
 ## SH-4 fast-path requirement
 
