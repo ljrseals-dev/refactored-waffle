@@ -1,63 +1,88 @@
-name: RF-SH4-02 / RF-SH4-03 CI
+name: RF-SH4-04 compiler qualification
 on:
   push:
     branches: [ main, feat/** ]
   pull_request:
     branches: [ main ]
-
+permissions:
+  contents: read
 jobs:
   host-gcc:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: make all CC=gcc
-      - run: make model CC=gcc
-      - run: make test CC=gcc
-      - run: make brute CC=gcc
-      - run: make test-strict CC=gcc
-
+      - run: sudo apt-get update && sudo apt-get install -y gcc-13 g++-13
+      - run: gcc-13 --version
+      - run: make all CC=gcc-13 CXX=g++-13
+      - run: make model CC=gcc-13
+      - run: make test CC=gcc-13
+      - run: make brute CC=gcc-13
+      - run: make test-strict CC=gcc-13
+      - run: make test-strict-ext CC=gcc-13
   host-clang:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: make all CC=clang
-      - run: make test CC=clang
-      - run: make brute CC=clang
-
-  cpp20-compatibility:
-    name: C99 / C++20 ABI (${{ matrix.compiler }})
-    runs-on: ubuntu-latest
+      - run: sudo apt-get update && sudo apt-get install -y clang-18
+      - run: clang-18 --version
+      - run: make all CC=clang-18 CXX=clang++-18
+      - run: make test CC=clang-18
+      - run: make brute CC=clang-18
+      - run: make test-strict-ext CC=clang-18
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-18
+      - run: make test-sanitize CC=clang-18
+      - run: make test-ubsan CC=clang-18
+      - run: make test-msan
+  cxx-abi:
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - compiler: GCC
-            cc: gcc
-            cxx: g++
-          - compiler: Clang
-            cc: clang
-            cxx: clang++
+          - cc: gcc-13
+            cxx: g++-13
+          - cc: clang-18
+            cxx: clang++-18
     steps:
       - uses: actions/checkout@v4
-      - name: Mixed-language link, parity, and C symbol
-        run: make cxx-test CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}
-
-  sanitizers:
-    runs-on: ubuntu-latest
+      - name: Install compiler
+        run: |
+          sudo apt-get update
+          if [ "${{ matrix.cc }}" = "gcc-13" ]; then
+            sudo apt-get install -y gcc-13 g++-13
+          else
+            sudo apt-get install -y clang-18
+          fi
+      - run: make cxx-test CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}
+  host-32bit:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: make test-sanitize CC=clang
-
+      - run: sudo apt-get update && sudo apt-get install -y gcc-multilib
+      - run: make test-32bit
+  big-endian-cross:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-s390x-linux-gnu
+      - run: make test-big-endian BE_CC=s390x-linux-gnu-gcc
   sh4-cross:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - run: make sh4-build
-      - run: make sh4-disassembly
+      - name: Report externally provisioned target dependencies
+        run: |
+          echo "Requires installed KallistiOS sh-elf tools and real SH4ZAM SDK headers."
+          make sh4-build
+          make sh4-disassembly
       - name: Upload disassembly if produced
         if: hashFiles('build/plane_parallel.dis') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: sh4-disassembly
+          name: rf-sh4-04-disassembly
           path: build/plane_parallel.dis
