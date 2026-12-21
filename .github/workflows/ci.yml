@@ -36,7 +36,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y clang-18
       - run: make test-sanitize CC=clang-18
       - run: make test-ubsan CC=clang-18
-      - run: make test-msan
+      - run: make test-msan MSAN_CC=clang-18
   cxx-abi:
     runs-on: ubuntu-24.04
     strategy:
