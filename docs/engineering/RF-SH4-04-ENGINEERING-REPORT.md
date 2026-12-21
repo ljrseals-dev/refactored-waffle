@@ -20,7 +20,7 @@ All new execution outcomes are pending exact-head CI.
 | Gate | Status |
 |---|---|
 | Main baseline and feature branch | VERIFIED |
-| C99 source unchanged by this milestone | VERIFIED by intended scope; verify PR diff |
+| C99 source unchanged by this milestone | VERIFIED (blob SHA matches base) |
 | GCC 13 host tests | NOT RUN |
 | Clang 18 host tests | NOT RUN |
 | ASan/UBSan | NOT RUN |
