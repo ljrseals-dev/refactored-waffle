@@ -43,7 +43,9 @@ static int oracle_double(NJS_PLANE a, NJS_PLANE b)
     double lb = sqrt(bx*bx + by*by + bz*bz);
     if (!(la > 1e-19) || !(lb > 1e-19)) return 0;
     double c = d / (la*lb);
-    return (c > 0.975 || c < -0.975) ? 1 : 0;
+    /* Match the production binary32 threshold exactly, then evaluate in double. */
+    const double threshold = (double)0.975F;
+    return (c > threshold || c < -threshold) ? 1 : 0;
 }
 
 static void check(const char *name, NJS_PLANE a, NJS_PLANE b, Bool expect)
