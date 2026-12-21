@@ -82,10 +82,10 @@ static void check_boundary_rounding(const char *name, NJS_PLANE a, NJS_PLANE b)
      * this documented boundary distinction; do not change matched behavior.
      */
     if (oracle != 1 || got != FALSE) {
-        printf("FAIL %-28s oracle=%d binary32=%d\\n", name, oracle, (int)got);
+        printf("FAIL %-28s oracle=%d binary32=%d\n", name, oracle, (int)got);
         fails++;
     } else {
-        printf("ok   %-28s oracle=1 binary32=0 (documented rounding)\\n", name);
+        printf("ok   %-28s oracle=1 binary32=0 (documented rounding)\n", name);
     }
 }
 
