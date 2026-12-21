@@ -102,9 +102,9 @@ sh4-disassembly: sh4-build
 	@if ! command -v $(SH_OBJDUMP) >/dev/null 2>&1; then echo "sh4-disassembly: $(SH_OBJDUMP) unavailable — NOT RUN"; exit 0; fi
 	$(SH_OBJDUMP) -d $(BUILD)/plane_parallel.o > $(BUILD)/plane_parallel.dis
 	@echo "--- FIPR / FSRRA ---"
-	@if grep -nE '\\b(fipr|fsrra)\\b' $(BUILD)/plane_parallel.dis; then :; else echo "No FIPR/FSRRA observed"; fi
+	@if grep -nE '(^|[[:space:]])(fipr|fsrra)([[:space:]]|$$)' $(BUILD)/plane_parallel.dis; then :; else echo "No FIPR/FSRRA observed"; fi
 	@echo "--- FSQRT / FDIV ---"
-	@if grep -nE '\\b(fsqrt|fdiv)\\b' $(BUILD)/plane_parallel.dis; then :; else echo "No FSQRT/FDIV observed"; fi
+	@if grep -nE '(^|[[:space:]])(fsqrt|fdiv)([[:space:]]|$$)' $(BUILD)/plane_parallel.dis; then :; else echo "No FSQRT/FDIV observed"; fi
 	@sha256sum $(BUILD)/plane_parallel.o
 
 clean:
